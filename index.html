@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A.C.E - Accessible Care Everywhere</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .message-modal { transition: opacity 0.3s ease; }
+        .table-container::-webkit-scrollbar { width: 8px; height: 8px; }
+        .table-container::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
+        .table-container::-webkit-scrollbar-track { background-color: #f1f5f9; }
+    </style>
+</head>
+<body class="h-full flex items-center justify-center p-4 md:p-8">
+
+    <div id="app-container" class="w-full max-w-4xl mx-auto">
+
+        <header id="app-header" class="hidden mb-4 p-4 bg-white shadow-md rounded-lg">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-2 md:mb-0">
+                    <h1 class="text-xl font-bold text-blue-700">A.C.E. Demo</h1>
+                    <span class="text-xs text-gray-600">Logged in as: <code id="user-id-display" class="bg-gray-100 p-1 rounded">...</code></span>
+                </div>
+                <button id="logout-button" class="w-full md:w-auto bg-red-500 text-white py-2 px-4 rounded-md shadow hover:bg-red-600 transition-colors">
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <div id="loading-page" class="page active p-10 text-center bg-white shadow-lg rounded-lg">
+            <h2 class="text-2xl font-semibold text-gray-700">Loading A.C.E.</h2>
+            <p class="text-gray-500 mt-2">Connecting to secure database...</p>
+            <div class="mt-6 w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+        </div>
+
+        <div id="main-menu-page" class="page p-6 md:p-10 bg-white shadow-lg rounded-lg">
+            <h2 class="text-2xl font-semibold text-center text-gray-800 mb-6">Demo Dashboard</h2>
+            <div class="mb-8 p-4 bg-blue-50 border border-blue-200 rounded-lg text-center">
+                <span class="text-lg font-medium text-blue-800">Total Patients in DB: </span>
+                <span id="stats-total-patients" class="text-2xl font-bold text-blue-900">0</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button data-target="register-page" class="page-nav-button text-lg bg-blue-600 text-white py-4 px-5 rounded-lg shadow hover:bg-blue-700 transition-colors">
+                    Register Patient
+                </button>
+                <button data-target="search-page" class="page-nav-button text-lg bg-teal-600 text-white py-4 px-5 rounded-lg shadow hover:bg-teal-700 transition-colors">
+                    Search by Aadhaar
+                </button>
+                <button data-target="all-patients-page" class="page-nav-button text-lg bg-gray-700 text-white py-4 px-5 rounded-lg shadow hover:bg-gray-800 transition-colors">
+                    View All Patients
+                </button>
+            </div>
+        </div>
+
+        <div id="register-page" class="page p-6 md:p-10 bg-white shadow-lg rounded-lg">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6">Register New Patient</h2>
+            <form id="register-form" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="reg-aadhaar" class="block text-sm font-medium text-gray-700">Aadhaar (Unique) *</label>
+                        <input type="text" id="reg-aadhaar" name="aadhaar" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="reg-name" class="block text-sm font-medium text-gray-700">Name *</label>
+                        <input type="text" id="reg-name" name="name" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="reg-dob" class="block text-sm font-medium text-gray-700">DOB (YYYY-MM-DD)</label>
+                        <input type="date" id="reg-dob" name="dob" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="reg-age" class="block text-sm font-medium text-gray-700">Age</label>
+                        <input type="number" id="reg-age" name="age" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="reg-blood_type" class="block text-sm font-medium text-gray-700">Blood Type</label>
+                        <input type="text" id="reg-blood_type" name="blood_type" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="reg-emergency_contact" class="block text-sm font-medium text-gray-700">Emergency Contact</label>
+                        <input type="text" id="reg-emergency_contact" name="emergency_contact" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label for="reg-allergies" class="block text-sm font-medium text-gray-700">Allergies (comma separated)</label>
+                    <textarea id="reg-allergies" name="allergies" rows="2" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                </div>
+                <div>
+                    <label for="reg-medications" class="block text-sm font-medium text-gray-700">Medications (comma separated)</label>
+                    <textarea id="reg-medications" name="medications" rows="2" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" data-target="main-menu-page" class="page-nav-button bg-gray-200 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-300 transition-colors">Back</button>
+                    <button type="submit" class="bg-blue-600 text-white py-2 px-4 rounded-md shadow hover:bg-blue-700 transition-colors">Save Patient</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="search-page" class="page p-6 md:p-10 bg-white shadow-lg rounded-lg">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6">Search Patient</h2>
+            <form id="search-form" class="flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-3 mb-6">
+                <input type="text" id="search-aadhaar" placeholder="Enter Aadhaar Number" required class="flex-grow block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                <button type="submit" class="bg-teal-600 text-white py-2 px-4 rounded-md shadow hover:bg-teal-700 transition-colors">Search</button>
+                <button type="button" data-target="main-menu-page" class="page-nav-button bg-gray-200 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-300 transition-colors">Back</button>
+            </form>
+            <div id="search-results-container" class="mt-6"></div>
+        </div>
+
+        <div id="all-patients-page" class="page p-6 md:p-10 bg-white shadow-lg rounded-lg">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-semibold text-gray-800">All Patients</h2>
+                <button type="button" data-target="main-menu-page" class="page-nav-button bg-gray-200 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-300 transition-colors">Back</button>
+            </div>
+            <p class="text-sm text-gray-500 mb-4">Double-click a row to edit patient details.</p>
+            <div class="table-container overflow-x-auto border border-gray-200 rounded-lg">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aadhaar</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Age</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Blood Type</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Allergies</th>
+                        </tr>
+                    </thead>
+                    <tbody id="all-patients-table-body" class="bg-white divide-y divide-gray-200">
+                        <tr><td colspan="5" class="p-4 text-center text-gray-500">No patients found.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="update-page" class="page p-6 md:p-10 bg-white shadow-lg rounded-lg">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6">Update Patient Record</h2>
+            <form id="update-form" class="space-y-4">
+                <input type="hidden" id="update-patient-id" name="patientId">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="update-aadhaar" class="block text-sm font-medium text-gray-700">Aadhaar (Read-only)</label>
+                        <input type="text" id="update-aadhaar" name="aadhaar" readonly class="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="update-name" class="block text-sm font-medium text-gray-700">Name *</label>
+                        <input type="text" id="update-name" name="name" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="update-dob" class="block text-sm font-medium text-gray-700">DOB (YYYY-MM-DD)</label>
+                        <input type="date" id="update-dob" name="dob" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="update-age" class="block text-sm font-medium text-gray-700">Age</label>
+                        <input type="number" id="update-age" name="age" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="update-blood_type" class="block text-sm font-medium text-gray-700">Blood Type</label>
+                        <input type="text" id="update-blood_type" name="blood_type" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="update-emergency_contact" class="block text-sm font-medium text-gray-700">Emergency Contact</label>
+                        <input type="text" id="update-emergency_contact" name="emergency_contact" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label for="update-allergies" class="block text-sm font-medium text-gray-700">Allergies (comma separated)</label>
+                    <textarea id="update-allergies" name="allergies" rows="2" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                </div>
+                <div>
+                    <label for="update-medications" class="block text-sm font-medium text-gray-700">Medications (comma separated)</label>
+                    <textarea id="update-medications" name="medications" rows="2" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" data-target="main-menu-page" class="page-nav-button bg-gray-200 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-300 transition-colors">Back</button>
+                    <button type="submit" class="bg-blue-600 text-white py-2 px-4 rounded-md shadow hover:bg-blue-700 transition-colors">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="message-modal" class="message-modal fixed inset-0 z-50 flex items-start justify-center p-6 bg-black bg-opacity-50 opacity-0 pointer-events-none">
+        <div id="message-modal-content" class="w-full max-w-md bg-white rounded-lg shadow-xl transform -translate-y-20 transition-transform duration-300">
+            <div class="p-4 border-b">
+                <h3 id="message-modal-title" class="text-lg font-medium">Message</h3>
+            </div>
+            <div class="p-4">
+                <p id="message-modal-text"></p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded-b-lg text-right">
+                <button id="message-modal-close" class="bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        
+        // ** ADDED THE IMPORTS YOU WERE MISSING **
+        import { 
+            getAuth, 
+            signInAnonymously, 
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        
+        import { 
+            getFirestore, 
+            doc, 
+            getDoc, 
+            addDoc, 
+            updateDoc, 
+            collection, 
+            query, 
+            where, 
+            getDocs,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // ** PASTE YOUR FIREBASE CONFIG HERE **
+        // (Get this from your Firebase Project Settings)
+        const firebaseConfig = {
+  apiKey: "AIzaSyAOoVudA25glAITONUZ8s3_T4DfMY2UCRQ",
+  authDomain: "ace-patient-app.firebaseapp.com",
+  projectId: "ace-patient-app",
+  storageBucket: "ace-patient-app.firebasestorage.app",
+  messagingSenderId: "828494959740",
+  appId: "1:828494959740:web:e81072833680df38cda5f9",
+  measurementId: "G-VJQ5GEEK89"
+};
+
+        // --- Global Variables ---
+        let db, auth, userId, isAuthReady = false;
+        let patientsCollectionRef;
+        let unsubscribePatients; // To detach the real-time listener
+
+        // --- App Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                if (!firebaseConfig.apiKey.includes("AIzaSy")) {
+                    console.error("Firebase config is missing.");
+                    showMessage("Error", "Could not connect to database. Config is missing. Please edit index.html and add your firebaseConfig object.");
+                    return;
+                }
+
+                // 2. Initialize Firebase
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                // Use the project ID as the appId for the database path
+                // This makes the path: /artifacts/ace-project/users/...
+                const appId = firebaseConfig.projectId;
+
+                // 3. Setup Auth State Listener
+                setupAuthListener(appId);
+
+                // 4. Setup UI Event Listeners
+                setupUIListeners();
+
+            } catch (error) {
+                console.error("Initialization Error:", error);
+                showMessage("Fatal Error", `Failed to initialize the application. ${error.message}`);
+            }
+        });
+
+        // --- Authentication ---
+        function setupAuthListener(appId) { // Pass appId here
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    // User is signed in
+                    userId = user.uid;
+                    isAuthReady = true;
+                    console.log("User authenticated:", userId);
+
+                    // Setup the patient collection reference
+                    // ** UPDATED PATH **
+                    patientsCollectionRef = collection(db, 'artifacts', appId, 'users', userId, 'patients');
+
+                    // Update UI
+                    document.getElementById('user-id-display').textContent = userId;
+                    document.getElementById('app-header').classList.remove('hidden');
+                    
+                    // Load initial data and show main menu
+                    await loadDashboardStats();
+                    attachPatientListener(); // Attach real-time listener
+                    showPage('main-menu-page');
+
+                } else {
+                    // User is signed out or not yet signed in
+                    console.log("No user found, attempting anonymous sign-in...");
+                    isAuthReady = false;
+                    userId = null;
+                    document.getElementById('app-header').classList.add('hidden');
+                    if (unsubscribePatients) unsubscribePatients(); // Detach listener
+
+                    showPage('loading-page'); // Show loading while we auth
+                    
+                    try {
+                        // Fallback to anonymous sign-in
+                        await signInAnonymously(auth);
+                    } catch (error) {
+                        console.error("Authentication Error:", error);
+                        showMessage("Auth Error", `Failed to sign in. ${error.message}`);
+                    }
+                }
+            });
+        }
+
+        async function handleLogout() {
+            try {
+                if (unsubscribePatients) unsubscribePatients(); // Stop listening
+                await signOut(auth);
+                // onAuthStateChanged will handle the rest
+                console.log("User logged out.");
+            } catch (error) {
+                console.error("Logout error:", error);
+                showMessage("Error", "Failed to logout.");
+            }
+        }
+
+        // --- Page Navigation ---
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            const newPage = document.getElementById(pageId);
+            if (newPage) {
+                newPage.classList.add('active');
+            }
+            // Reset forms
+            if (pageId === 'register-page') {
+                document.getElementById('register-form').reset();
+            }
+            if (pageId === 'search-page') {
+                document.getElementById('search-form').reset();
+                document.getElementById('search-results-container').innerHTML = '';
+            }
+            if (pageId === 'main-menu-page' && isAuthReady) {
+                loadDashboardStats(); // Refresh stats when returning to main menu
+            }
+        }
+
+        // --- UI Event Listeners ---
+        function setupUIListeners() {
+            document.querySelectorAll('.page-nav-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetPage = button.getAttribute('data-target');
+                    if (targetPage) showPage(targetPage);
+                });
+            });
+            document.getElementById('logout-button').addEventListener('click', handleLogout);
+            document.getElementById('register-form').addEventListener('submit', handleRegisterSubmit);
+            document.getElementById('search-form').addEventListener('submit', handleSearchSubmit);
+            document.getElementById('update-form').addEventListener('submit', handleUpdateSubmit);
+            document.getElementById('message-modal-close').addEventListener('click', hideMessage);
+        }
+        
+        // --- Dashboard ---
+        async function loadDashboardStats() {
+            if (!isAuthReady) return;
+            try {
+                const querySnapshot = await getDocs(patientsCollectionRef);
+                document.getElementById('stats-total-patients').textContent = querySnapshot.size;
+            } catch (error) {
+                console.error("Error loading stats:", error);
+                showMessage("Error", "Could not load patient statistics.");
+            }
+        }
+
+        // --- Register Patient ---
+        async function handleRegisterSubmit(e) {
+            e.preventDefault();
+            if (!isAuthReady) return;
+
+            const form = e.target;
+            const formData = new FormData(form);
+            const patientData = Object.fromEntries(formData.entries());
+
+            if (!patientData.aadhaar || !patientData.name) {
+                showMessage("Validation Error", "Aadhaar and Name are required.");
+                return;
+            }
+
+            try {
+                // Check for duplicate Aadhaar
+                const q = query(patientsCollectionRef, where("aadhaar", "==", patientData.aadhaar));
+                const querySnapshot = await getDocs(q);
+                
+                if (!querySnapshot.empty) {
+                    showMessage("Error", "A patient with this Aadhaar number already exists.");
+                    return;
+                }
+
+                // Add patient data
+                const newPatient = {
+                    ...patientData,
+                    age: patientData.age ? parseInt(patientData.age) : null,
+                    last_update: new Date().toISOString()
+                };
+
+                await addDoc(patientsCollectionRef, newPatient);
+                showMessage("Success", `Patient ${patientData.name} has been registered.`);
+                form.reset();
+                showPage('main-menu-page');
+
+            } catch (error) {
+                console.error("Error registering patient:", error);
+                showMessage("Error", `Failed to register patient. ${error.message}`);
+            }
+        }
+
+        // --- Search Patient ---
+        async function handleSearchSubmit(e) {
+            e.preventDefault();
+            if (!isAuthReady) return;
+
+            const aadhaar = document.getElementById('search-aadhaar').value.trim();
+            if (!aadhaar) return;
+
+            const resultsContainer = document.getElementById('search-results-container');
+            resultsContainer.innerHTML = '<p class="text-gray-500">Searching...</p>';
+
+            try {
+                const q = query(patientsCollectionRef, where("aadhaar", "==", aadhaar));
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) {
+                    resultsContainer.innerHTML = '<p class="text-red-600 font-medium">No patient found with that Aadhaar number.</p>';
+                    return;
+                }
+
+                const doc = querySnapshot.docs[0];
+                const patient = doc.data();
+                const patientId = doc.id;
+                
+                // Display results
+                resultsContainer.innerHTML = `
+                    <div class="bg-gray-50 p-4 rounded-lg border">
+                        <h3 class="text-xl font-semibold">${patient.name}</h3>
+                        <p class="text-sm text-gray-600">Aadhaar: ${patient.aadhaar}</p>
+                        <hr class="my-3">
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <p><strong>DOB:</strong> ${patient.dob || 'N/A'}</p>
+                            <p><strong>Age:</strong> ${patient.age || 'N/A'}</p>
+                            <p><strong>Blood Type:</strong> ${patient.blood_type || 'N/A'}</p>
+                            <p><strong>Contact:</strong> ${patient.emergency_contact || 'N/A'}</p>
+                            <p class="col-span-2"><strong>Allergies:</strong> ${patient.allergies || 'None'}</p>
+                            <p class="col-span-2"><strong>Medications:</strong> ${patient.medications || 'None'}</p>
+                            <p class="col-span-2 text-xs text-gray-500 mt-2">Last Update: ${new Date(patient.last_update).toLocaleString()}</p>
+                        </div>
+                        <div class="text-right mt-4">
+                            <button onclick="window.showUpdatePage('${patientId}')" class="bg-yellow-500 text-white py-2 px-4 rounded-md shadow hover:bg-yellow-600">
+                                Edit Record
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+            } catch (error) {
+                console.error("Error searching patient:", error);
+                showMessage("Error", `Failed to search. ${error.message}`);
+            }
+        }
+
+        // --- View All Patients (Real-time) ---
+        function attachPatientListener() {
+            if (!isAuthReady) return;
+            if (unsubscribePatients) unsubscribePatients(); // Detach old listener
+
+            const q = query(patientsCollectionRef);
+            unsubscribePatients = onSnapshot(q, (querySnapshot) => {
+                const tableBody = document.getElementById('all-patients-table-body');
+                if (querySnapshot.empty) {
+                    tableBody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-500">No patients registered yet.</td></tr>';
+                    return;
+                }
+
+                const patients = [];
+                querySnapshot.forEach(doc => {
+                    patients.push({ id: doc.id, ...doc.data() });
+                });
+
+                patients.sort((a, b) => a.name.localeCompare(b.name));
+
+                tableBody.innerHTML = ''; // Clear
+                patients.forEach(patient => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50 cursor-pointer';
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${patient.aadhaar}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${patient.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${patient.age || 'N/A'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${patient.blood_type || 'N/A'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 truncate max-w-xs">${patient.allergies || 'None'}</td>
+                    `;
+                    row.addEventListener('dblclick', () => showUpdatePage(patient.id));
+                    tableBody.appendChild(row);
+                });
+
+            }, (error) => {
+                console.error("Error with patient listener:", error);
+                showMessage("Real-time Error", "Failed to load patient list.");
+            });
+        }
+
+        // --- Update Patient ---
+        // Made global to be callable from onclick
+        window.showUpdatePage = async (patientId) => {
+            if (!isAuthReady) return;
+            
+            try {
+                // ** UPDATED PATH **
+                const docRef = doc(db, 'artifacts', firebaseConfig.projectId, 'users', userId, 'patients', patientId);
+                const docSnap = await getDoc(docRef);
+
+                if (!docSnap.exists()) {
+                    showMessage("Error", "Patient record not found.");
+                    return;
+                }
+
+                const patient = docSnap.data();
+                
+                // Populate the update form
+                document.getElementById('update-patient-id').value = patientId;
+                document.getElementById('update-aadhaar').value = patient.aadhaar || '';
+                document.getElementById('update-name').value = patient.name || '';
+                document.getElementById('update-dob').value = patient.dob || '';
+                document.getElementById('update-age').value = patient.age || '';
+                document.getElementById('update-blood_type').value = patient.blood_type || '';
+                document.getElementById('update-emergency_contact').value = patient.emergency_contact || '';
+                document.getElementById('update-allergies').value = patient.allergies || '';
+                document.getElementById('update-medications').value = patient.medications || '';
+                
+                showPage('update-page');
+
+            } catch (error) {
+                console.error("Error fetching patient for update:", error);
+                showMessage("Error", `Failed to load patient data. ${error.message}`);
+            }
+        }
+
+        async function handleUpdateSubmit(e) {
+            e.preventDefault();
+            if (!isAuthReady) return;
+
+            const form = e.target;
+            const formData = new FormData(form);
+            const updatedData = Object.fromEntries(formData.entries());
+            const patientId = updatedData.patientId;
+
+            if (!patientId) {
+                showMessage("Error", "Patient ID is missing. Cannot update.");
+                return;
+            }
+
+            delete updatedData.patientId;
+            delete updatedData.aadhaar; 
+
+            try {
+                // ** UPDATED PATH **
+                const docRef = doc(db, 'artifacts', firebaseConfig.projectId, 'users', userId, 'patients', patientId);
+                
+                await updateDoc(docRef, {
+                    ...updatedData,
+                    age: updatedData.age ? parseInt(updatedData.age) : null,
+                    last_update: new Date().toISOString()
+                });
+
+                showMessage("Success", "Patient record has been updated.");
+                form.reset();
+                showPage('main-menu-page');
+
+            } catch (error) {
+                console.error("Error updating patient:", error);
+                showMessage("Error", `Failed to update record. ${error.message}`);
+            }
+        }
+        
+        // --- Message Modal Utilities ---
+        function showMessage(title, text) {
+            document.getElementById('message-modal-title').textContent = title;
+            document.getElementById('message-modal-text').textContent = text;
+            const modal = document.getElementById('message-modal');
+            const content = document.getElementById('message-modal-content');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            content.classList.remove('-translate-y-20');
+        }
+
+        function hideMessage() {
+            const modal = document.getElementById('message-modal');
+            const content = document.getElementById('message-modal-content');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            content.classList.add('-translate-y-20');
+        }
+
+    </script>
+</body>
+</html>
